@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="NJHihOPoxhMgjlM20nKs-5L0byli69e051ekLOflWjM" />
+  <title>Free MCP Tool JSON Schema Builder &amp; Config Linter (Claude Code, Cursor &amp; FastMCP)</title>
+  <meta name="description" content="Free 100% browser-local Model Context Protocol (MCP) tool inputSchema builder, TypeScript Zod & Python FastMCP stub generator, and claude_desktop_config.json / .cursor/mcp.json linter. Catch Windows npx crashes, relative paths & leaked env secrets locally." />
+  <link rel="canonical" href="https://wei1212wei.github.io/mcp-schema-builder/" />
+  <meta property="og:title" content="Free MCP Tool JSON Schema Builder &amp; Client Config Linter (2026–2027)" />
+  <meta property="og:description" content="Build strict MCP tool JSON Schemas, copy TypeScript Zod / Python FastMCP handlers, and lint mcp.json locally with zero uploads." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://wei1212wei.github.io/mcp-schema-builder/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MCP Tool JSON Schema Builder & Client Config Linter",
+    "url": "https://wei1212wei.github.io/mcp-schema-builder/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    :root { --bg:#0b1120; --surface:#111827; --card:#1e293b; --ink:#f8fafc; --muted:#94a3b8; --border:#334155; --accent:#14b8a6; --amber:#f59e0b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Inter",sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+    .topbar { background:#020617; border-bottom:1px solid #1e293b; padding:10px 16px; font-size:13px; }
+    .topbar-inner { max-width:1220px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; align-items:center; }
+    .topbar a { color:#cbd5e1; text-decoration:none; font-weight:600; margin-right:12px; }
+    .topbar a:hover, .topbar a.active { color:#5eead4; }
+    .wrap { max-width:1220px; margin:0 auto; padding:24px 16px 60px; }
+    .badge { display:inline-block; background:#134e4a; color:#5eead4; border:1px solid #0f766e; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; margin-bottom:10px; }
+    h1 { margin:0 0 8px; font-size:clamp(24px,3.5vw,33px); letter-spacing:-0.02em; }
+    .sub { margin:0 0 18px; color:var(--muted); max-width:860px; font-size:15px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .tab-btn { background:var(--surface); color:#cbd5e1; border:1px solid var(--border); padding:9px 16px; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer; font-family:inherit; }
+    .tab-btn.active { background:var(--accent); color:#042f2e; border-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:450px 1fr; gap:20px; align-items:start; }
+    @media (max-width:960px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin-bottom:16px; }
+    .panel h2 { margin:0 0 10px; font-size:15.5px; color:#5eead4; }
+    label.f { display:block; font-size:12px; font-weight:700; color:#cbd5e1; margin-top:8px; }
+    input[type="text"], select, textarea { width:100%; margin-top:4px; padding:8px 10px; background:#0f172a; color:#f8fafc; border:1px solid var(--border); border-radius:8px; font-size:13px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    .param-card { background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:10px; margin-top:8px; }
+    .row-p { display:grid; grid-template-columns:1fr 110px 28px; gap:6px; align-items:center; }
+    .del-btn { background:#7f1d1d; color:#fecaca; border:0; border-radius:6px; height:32px; cursor:pointer; font-weight:800; }
+    label.chk { display:inline-flex; gap:7px; align-items:center; font-size:12.5px; color:#cbd5e1; margin-top:8px; }
+    pre.code { margin:0; background:#020617; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; font-size:12.5px; color:#e2e8f0; line-height:1.5; white-space:pre; }
+    .out-tabs { display:flex; gap:6px; margin-bottom:10px; }
+    .out-tab { background:#0f172a; color:#94a3b8; border:1px solid var(--border); padding:6px 12px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer; }
+    .out-tab.active { background:#1e293b; color:#5eead4; border-color:var(--accent); }
+    .issue { border-radius:10px; padding:10px 13px; font-size:13px; margin-bottom:8px; }
+    .issue.error { background:#450a0a; border:1px solid #9f1239; color:#fecdd3; }
+    .issue.warn { background:#451a03; border:1px solid #b45309; color:#fde68a; }
+    .issue.ok { background:#052e16; border:1px solid #15803d; color:#bbf7d0; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:9px 14px; border-radius:9px; border:1px solid transparent; font-size:13px; font-weight:800; cursor:pointer; text-decoration:none; font-family:inherit; }
+    .btn-teal { background:var(--accent); color:#042f2e; }
+    .btn-amber { background:var(--amber); color:#0f172a; }
+    .btn-outline { background:#0f172a; color:#e2e8f0; border-color:var(--border); }
+    .cta { background:linear-gradient(135deg,#0f172a 0%,#134e4a 100%); border:2px solid var(--amber); border-radius:14px; padding:18px 20px; margin-top:16px; }
+    .cta h3 { margin:0 0 6px; color:#fde68a; font-size:16px; }
+    .cta p { margin:0 0 12px; color:#e2e8f0; font-size:13.5px; }
+    .hidden { display:none !important; }
+    footer { margin-top:32px; padding-top:14px; border-top:1px solid #1e293b; color:var(--muted); font-size:12.5px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    footer a { color:#5eead4; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <strong>LocalFirst Indie Studio · 20 Free Zero-Backend Tools</strong>
+      <nav>
+        <a href="https://wei1212wei.github.io/?lang=en">🏠 All 20 Free Tools</a>
+        <a href="https://wei1212wei.github.io/mcp-schema-builder/" class="active">🔌 MCP Builder</a>
+        <a href="https://wei1212wei.github.io/agents-md-generator/">🤖 AGENTS.md</a>
+        <a href="https://wei1212wei.github.io/llm-token-cost-calculator/">🔢 LLM Cost</a>
+        <a href="https://wei1212wei.github.io/ai-bug-prompt-builder/">🐞 Bug Prompt</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="badge">100% Browser-Local · Zero Uploads · Model Context Protocol (MCP)</div>
+    <h1>MCP Tool JSON Schema Builder &amp; Client Config Linter</h1>
+    <p class="sub">Design strict MCP <code>inputSchema</code> definitions, generate ready-to-paste TypeScript (<code>zod</code>) and Python (<code>FastMCP</code>) server stubs, or lint <code>claude_desktop_config.json</code> / <code>.cursor/mcp.json</code> locally to catch Windows <code>npx</code> spawn failures, relative paths, and leaked API keys.</p>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabSchema">1. Visual MCP Tool Schema &amp; Code Stub</button>
+      <button type="button" class="tab-btn" id="tabLint">2. Lint claude_desktop_config.json / mcp.json</button>
+    </div>
+
+    <!-- TAB 1: SCHEMA BUILDER -->
+    <section id="panelSchema" class="grid">
+      <div class="panel">
+        <h2>Tool Definition &amp; Parameters</h2>
+        <label class="f">Tool Name (snake_case or kebab-case)
+          <input type="text" id="toolName" value="search_docs" />
+        </label>
+        <label class="f">Description (shown to the LLM)
+          <input type="text" id="toolDesc" value="Search local project documentation by keyword and optional format." />
+        </label>
+        <label class="chk"><input type="checkbox" id="strictProps" checked /> Enforce <code>additionalProperties: false</code> (recommended)</label>
+        <div id="paramsEditor"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline" id="addParamBtn">+ Add Parameter</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Generated Output</h2>
+        <div class="out-tabs">
+          <button type="button" class="out-tab active" id="outJsonBtn">JSON Schema</button>
+          <button type="button" class="out-tab" id="outTsBtn">TypeScript (Zod)</button>
+          <button type="button" class="out-tab" id="outPyBtn">Python (FastMCP)</button>
+        </div>
+        <pre class="code" id="codeOut"></pre>
+        <div class="btn-row">
+          <button type="button" class="btn btn-teal" id="copyCodeBtn">📋 Copy Output</button>
+          <span id="copyStatus" style="font-size:13px;color:#5eead4;align-self:center;"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CONFIG LINTER -->
+    <section id="panelLint" class="grid hidden">
+      <div class="panel">
+        <h2>Paste mcp.json / claude_desktop_config.json</h2>
+        <label class="f">Target OS
+          <select id="targetOs">
+            <option value="windows" selected>Windows (catches bare npx / uvx spawn bug)</option>
+            <option value="posix">macOS / Linux</option>
+          </select>
+        </label>
+        <label class="f">Config JSON (100% stays in your browser)
+          <textarea id="configInput" rows="13">{
+  "mcpServers": {
+    "local-docs": {
+      "command": "npx",
+      "args": ["-y", "./my-mcp-server.js"],
+      "env": {
+        "API_KEY": "sk-proj-example1234567890abcdef"
+      }
+    }
+  }
+}</textarea>
+        </label>
+      </div>
+
+      <div class="panel">
+        <h2>Local Lint Report (<span id="srvCount">0</span> servers)</h2>
+        <div id="issuesBox"></div>
+      </div>
+    </section>
+
+    <div class="cta">
+      <h3>⚡ Shipping Faster with Claude Code, Cursor &amp; Codex? ($3.75 Impulse Vault)</h3>
+      <p>Grab our <strong>2026 AI Coding Agent Playbook &amp; 50-Prompt Vault</strong>: 10 concise (&lt;35-line) stack-specific <code>AGENTS.md</code>/<code>CLAUDE.md</code> templates, 50 tested engineering prompts (Markdown + PromptSlash JSON), and a zero-dep log secret redactor CLI — <strong>$3.75 one-time ($5 list, code LAUNCH25)</strong>.</p>
+      <div class="btn-row" style="margin-top:0;">
+        <a class="btn btn-amber" href="https://weiwave3.gumroad.com/l/ai-coding-vault/LAUNCH25" target="_blank" rel="noopener">Get the 50-Prompt Vault — $3.75 (25% Off)</a>
+        <a class="btn btn-outline" href="https://weiwave3.gumroad.com/l/zero-backend-kit/LAUNCH25" target="_blank" rel="noopener">🚀 Zero-Backend Shipping Kit — $6.75</a>
+        <a class="btn btn-outline" href="https://weiwave3.gumroad.com/l/dpxrvc" target="_blank" rel="noopener">🎁 Free $0+ Starter Pack</a>
+      </div>
+    </div>
+
+    <footer>
+      <span>100% Client-Side &amp; Open Source (MIT) · Zero telemetry, zero config/secrets ever leave your browser.</span>
+      <span><a href="https://github.com/wei1212wei/mcp-schema-builder" target="_blank" rel="noopener">GitHub Source</a> · <a href="https://wei1212wei.github.io/?lang=en">All 20 Free Tools</a></span>
+    </footer>
+  </div>
+
+  <script type="module">
+    import {
+      PARAM_TYPES,
+      buildMcpToolDefinition,
+      generateTypeScriptZodStub,
+      generatePythonFastMcpStub,
+      lintMcpClientConfig
+    } from './mcp.js';
+
+    const $ = (id) => document.getElementById(id);
+    let outMode = 'json';
+    const params = [
+      { name: 'query', type: 'string', required: true, description: 'Search keyword or phrase', enumValues: '' },
+      { name: 'format', type: 'string', required: false, description: 'Preferred response format', enumValues: 'markdown, json' },
+      { name: 'limit', type: 'integer', required: false, description: 'Maximum results to return', enumValues: '' }
+    ];
+
+    function renderParams() {
+      const box = $('paramsEditor');
+      box.replaceChildren();
+      params.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'param-card';
+
+        const row = document.createElement('div');
+        row.className = 'row-p';
+
+        const nameInp = document.createElement('input');
+        nameInp.type = 'text';
+        nameInp.placeholder = 'param_name';
+        nameInp.value = p.name;
+        nameInp.addEventListener('input', () => { params[idx].name = nameInp.value; renderOutput(); });
+
+        const typeSel = document.createElement('select');
+        PARAM_TYPES.forEach((t) => {
+          const o = document.createElement('option');
+          o.value = t; o.textContent = t;
+          if (t === p.type) o.selected = true;
+          typeSel.appendChild(o);
+        });
+        typeSel.addEventListener('change', () => { params[idx].type = typeSel.value; renderOutput(); });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'del-btn';
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', () => {
+          params.splice(idx, 1);
+          renderParams();
+          renderOutput();
+        });
+        row.append(nameInp, typeSel, delBtn);
+
+        const descInp = document.createElement('input');
+        descInp.type = 'text';
+        descInp.placeholder = 'Parameter description';
+        descInp.value = p.description;
+        descInp.style.marginTop = '6px';
+        descInp.addEventListener('input', () => { params[idx].description = descInp.value; renderOutput(); });
+
+        const enumInp = document.createElement('input');
+        enumInp.type = 'text';
+        enumInp.placeholder = 'Optional enum values (comma-separated, string only)';
+        enumInp.value = p.enumValues;
+        enumInp.style.marginTop = '6px';
+        enumInp.addEventListener('input', () => { params[idx].enumValues = enumInp.value; renderOutput(); });
+
+        const reqLbl = document.createElement('label');
+        reqLbl.className = 'chk';
+        const reqCb = document.createElement('input');
+        reqCb.type = 'checkbox';
+        reqCb.checked = p.required;
+        reqCb.addEventListener('change', () => { params[idx].required = reqCb.checked; renderOutput(); });
+        reqLbl.append(reqCb, document.createTextNode('Required parameter'));
+
+        card.append(row, descInp, enumInp, reqLbl);
+        box.appendChild(card);
+      });
+    }
+
+    function renderOutput() {
+      const def = buildMcpToolDefinition({
+        toolName: $('toolName').value,
+        description: $('toolDesc').value,
+        strictAdditionalProperties: $('strictProps').checked,
+        params
+      });
+      if (outMode === 'json') $('codeOut').textContent = JSON.stringify(def, null, 2);
+      else if (outMode === 'ts') $('codeOut').textContent = generateTypeScriptZodStub(def);
+      else $('codeOut').textContent = generatePythonFastMcpStub(def);
+    }
+
+    function renderLint() {
+      const res = lintMcpClientConfig($('configInput').value, { targetOs: $('targetOs').value });
+      $('srvCount').textContent = String(res.serverCount);
+      const box = $('issuesBox');
+      box.replaceChildren();
+      if (res.issues.length === 0) {
+        const ok = document.createElement('div');
+        ok.className = 'issue ok';
+        ok.textContent = 'PASS: Valid JSON, clean server definitions, and no obvious secrets or OS spawn quirks detected.';
+        box.appendChild(ok);
+        return;
+      }
+      res.issues.forEach((it) => {
+        const d = document.createElement('div');
+        d.className = `issue ${it.severity}`;
+        const b = document.createElement('strong');
+        b.textContent = `[${it.severity.toUpperCase()} · ${it.server}] `;
+        d.append(b, document.createTextNode(it.message));
+        box.appendChild(d);
+      });
+    }
+
+    function setOutMode(m) {
+      outMode = m;
+      $('outJsonBtn').classList.toggle('active', m === 'json');
+      $('outTsBtn').classList.toggle('active', m === 'ts');
+      $('outPyBtn').classList.toggle('active', m === 'py');
+      renderOutput();
+    }
+
+    $('tabSchema').addEventListener('click', () => {
+      $('panelSchema').classList.remove('hidden');
+      $('panelLint').classList.add('hidden');
+      $('tabSchema').classList.add('active');
+      $('tabLint').classList.remove('active');
+    });
+    $('tabLint').addEventListener('click', () => {
+      $('panelSchema').classList.add('hidden');
+      $('panelLint').classList.remove('hidden');
+      $('tabSchema').classList.remove('active');
+      $('tabLint').classList.add('active');
+      renderLint();
+    });
+
+    $('addParamBtn').addEventListener('click', () => {
+      params.push({ name: `arg_${params.length + 1}`, type: 'string', required: false, description: '', enumValues: '' });
+      renderParams();
+      renderOutput();
+    });
+    $('toolName').addEventListener('input', renderOutput);
+    $('toolDesc').addEventListener('input', renderOutput);
+    $('strictProps').addEventListener('change', renderOutput);
+    $('outJsonBtn').addEventListener('click', () => setOutMode('json'));
+    $('outTsBtn').addEventListener('click', () => setOutMode('ts'));
+    $('outPyBtn').addEventListener('click', () => setOutMode('py'));
+    $('configInput').addEventListener('input', renderLint);
+    $('targetOs').addEventListener('change', renderLint);
+
+    $('copyCodeBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('codeOut').textContent);
+        $('copyStatus').textContent = 'Copied to clipboard!';
+      } catch {
+        $('copyStatus').textContent = 'Copy blocked — select text manually.';
+      }
+      setTimeout(() => { $('copyStatus').textContent = ''; }, 2400);
+    });
+
+    renderParams();
+    renderOutput();
+    renderLint();
+  </script>
+</body>
+</html>
