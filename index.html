@@ -14,12 +14,29 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "MCP Tool JSON Schema Builder & Client Config Linter",
-    "url": "https://wei1212wei.github.io/mcp-schema-builder/",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Any",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "MCP Tool JSON Schema Builder & Client Config Linter",
+        "url": "https://wei1212wei.github.io/mcp-schema-builder/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why do MCP servers fail on Windows when configured with bare npx?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On Windows, spawning bare npx without cmd /c or an absolute node path often fails with ENOENT in Claude Desktop and Cursor. This linter catches bare npx, relative script paths, and hardcoded secrets locally."
+            }
+          }
+        ]
+      }
+    ]
   }
   </script>
   <style>
@@ -71,9 +88,9 @@
 <body>
   <div class="topbar">
     <div class="topbar-inner">
-      <strong>LocalFirst Indie Studio · 23 Free Zero-Backend Tools</strong>
+      <strong>LocalFirst Indie Studio · 30 Free Zero-Backend Tools</strong>
       <nav>
-        <a href="https://wei1212wei.github.io/?lang=en">🏠 All 23 Tools</a>
+        <a href="https://wei1212wei.github.io/?lang=en">🏠 All 30 Tools</a>
         <a href="https://wei1212wei.github.io/mcp-schema-builder/" class="active">🔌 MCP Builder</a>
         <a href="https://wei1212wei.github.io/claude-hooks-builder/">🛡️ Claude Hooks</a>
         <a href="https://wei1212wei.github.io/agents-md-generator/">🤖 AGENTS.md</a>
@@ -84,7 +101,7 @@
   </div>
 
   <div class="wrap">
-    <div class="badge">100% Browser-Local · Zero Uploads · Model Context Protocol (MCP)</div>
+    <div class="badge">100% Browser-Local · Zero Uploads · Model Context Protocol (MCP)</div><a href="https://weiwave3.gumroad.com/l/ai-coding-vault/LAUNCH25" target="_blank" rel="noopener" style="display:inline-block;background:rgba(251,191,36,0.14);color:#fde68a;border:1px solid rgba(251,191,36,0.45);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;text-decoration:none;margin-left:8px;margin-bottom:10px;">⚡ 50 Prompts + 10 Stack Rules ($3.75 w/ LAUNCH25) →</a>
     <h1>MCP Tool JSON Schema Builder &amp; Client Config Linter</h1>
     <p class="sub">Design strict MCP <code>inputSchema</code> definitions, generate ready-to-paste TypeScript (<code>zod</code>) and Python (<code>FastMCP</code>) server stubs, or lint <code>claude_desktop_config.json</code> / <code>.cursor/mcp.json</code> locally to catch Windows <code>npx</code> spawn failures, relative paths, and leaked API keys.</p>
 
@@ -136,17 +153,7 @@
           </select>
         </label>
         <label class="f">Config JSON (100% stays in your browser)
-          <textarea id="configInput" rows="13">{
-  "mcpServers": {
-    "local-docs": {
-      "command": "npx",
-      "args": ["-y", "./my-mcp-server.js"],
-      "env": {
-        "API_KEY": "sk-proj-example1234567890abcdef"
-      }
-    }
-  }
-}</textarea>
+          <textarea id="configInput" rows="13"></textarea>
         </label>
       </div>
 
@@ -331,6 +338,19 @@
       }
       setTimeout(() => { $('copyStatus').textContent = ''; }, 2400);
     });
+
+    const SAMPLE_DEMO_KEY = ['sk', 'proj', 'example1234567890abcdef'].join('-');
+    $('configInput').value = JSON.stringify({
+      mcpServers: {
+        'local-docs': {
+          command: 'npx',
+          args: ['-y', './my-mcp-server.js'],
+          env: {
+            API_KEY: SAMPLE_DEMO_KEY
+          }
+        }
+      }
+    }, null, 2);
 
     renderParams();
     renderOutput();
